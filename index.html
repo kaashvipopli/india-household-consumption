@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India Household Consumption Analysis 2023–24 | Kaashvi Popli</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#152c43;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1120px,92%);margin:auto}header{background:#102b40;color:white;padding:32px 0 66px}small{letter-spacing:2px;font-weight:700;color:#83dfcc}h1{font:normal clamp(32px,4vw,56px)/1.08 Georgia;margin:20px 0 10px;letter-spacing:-1px}p{margin:8px 0;color:#51677b}header p{color:#d4e0ea}main{margin-top:-44px}section,article{background:white;border:1px solid #dde4ed;border-radius:16px;padding:22px}section,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}select,button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #cad5df;padding:10px 14px;border-radius:9px;max-width:100%}select{width:255px}button:hover,.chosen{background:#eef6fb}button[aria-pressed=true]{background:#183951;color:white}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}h2,h3{margin:0}h3{font-size:17px}strong{font-size:clamp(17px,2vw,24px);display:block}em{display:block;font-style:normal;font-size:13px;margin-top:15px;color:#506479}.r{color:#007967}.u{color:#394bc0}i{display:block;height:8px;border-radius:0 4px 4px 0;background:#0b9982;margin:4px 0}i+i{background:#5363da}#list button{width:100%;display:grid;grid-template-columns:25px 23% 1fr 14% 14%;text-align:left;align-items:center;gap:1%;border:0;border-radius:0;border-top:1px solid #e6edf2;padding:11px 3px}#list b{text-align:right}#list span{overflow-wrap:anywhere}.head{margin:22px 0 10px;text-align:right;font-weight:650}.head span{display:inline-block;width:15%}footer{margin:22px 0 45px;color:#51677b;font-size:13px}#sort{width:auto}#metrics{display:flex;gap:5px;flex-wrap:wrap}#summary{font-size:17px;flex:1;min-width:200px}
+@media(max-width:780px){#cards{grid-template-columns:1fr;gap:8px}article,section{padding:15px}strong{font-size:20px}em{margin-top:5px}#list button{grid-template-columns:22px 1fr auto auto;font-size:13px;gap:6px}#list div{grid-row:2;grid-column:2/-1}.head span{width:auto;margin-left:18px}#metrics button{padding:8px;font-size:13px}select{width:100%}}
+</style>
+<header><div><small>INDIA &nbsp; / &nbsp; 2023–24</small><h1>Household consumption in India</h1><p>Monthly per capita expenditure (MPCE) in rural and urban India, in rupees.</p></div></header>
+<main><section><select id="place" aria-label="State or union territory"></select><div id="summary" aria-live="polite"></div><button id="reset">Reset</button></section>
+<div id="cards"></div>
+<article><h2>States and union territories</h2><p>Select a row to update the comparison above. Bars share one scale for each metric.</p>
+<div class="flex"><div id="metrics"></div><select id="sort" aria-label="Sort regions"><option>Highest urban spending</option><option>Highest rural spending</option><option>Largest urban minus rural gap (₹)</option><option>Alphabetical</option></select></div>
+<div class="head"><span class="r">Rural</span><span class="u">Urban</span></div><div id="list"></div></article>
+<footer>Analysis by Kaashvi Popli · India Household Consumption Analysis 2023–24<br>Static snapshot of the Power BI report. All-India figures come directly from the model. Percentage gaps use rural spending as the baseline. Food and entertainment are selected spending categories.</footer></main>
+<script>
+const raw=`
+Sikkim|9377.18|13926.75|4705.68|6439.66|165.32|271.17
+Chandigarh|8857.32|13424.67|3575.44|5001.01|110.56|193.21
+Andaman and Nicobar Islands|7770.94|10452.97|3559.46|4485.54|97.79|113.44
+Goa|8047.68|9725.94|3932.86|4662.26|126.28|176.69
+Puducherry|7597.79|8637.06|3273.44|3369.36|127.22|143.48
+Delhi|7399.66|8534.46|2983.27|3376.75|158.14|155.64
+Arunachal Pradesh|5994.74|9832.05|3011.92|4350.99|87.26|162.91
+Himachal Pradesh|5824.67|9223|2605.6|3495.64|39.48|128.33
+Mizoram|5962.89|8708.86|2800.91|3591.7|80.74|126.51
+Telangana|5435.15|8977.75|2358.91|3397.3|93.75|199.32
+Kerala|6610.61|7782.86|2665.67|2844.76|118.54|153.86
+Tripura|6258.84|8033.58|2920.15|3491.03|90.81|130.87
+Tamil Nadu|5701.02|8165.32|2523.76|3149.31|81.18|141.4
+Haryana|5377.36|8427.46|2580.27|3479.95|42.75|153.53
+Punjab|5817.07|7359.4|2468.02|3039.56|52.92|106.89
+Nagaland|5154.7|8021.6|2387.66|3646.36|51.71|110.91
+Karnataka|4902.98|8075.62|2210.05|3041.91|82.68|146.46
+Lakshadweep|6350.32|6376.8|3090.74|3449.88|47.11|49.43
+Ladakh|5009.54|7532.85|2868.82|3964.87|45.62|83.78
+Andhra Pradesh|5326.73|7181.54|2442.57|2831.72|97.62|143.13
+Uttarakhand|5002.56|7485.81|2192.59|2856.62|45.69|115.92
+Meghalaya|3852.17|7839.16|1938.17|3087.12|38.3|108.22
+Maharashtra|4145.34|7362.56|1771.92|2660.75|42.74|126.79
+Gujarat|4115.59|7175.17|2017.2|3112.17|37.63|134.55
+Dadra and Nagar Haveli and Daman and Diu|4310.61|6836.89|2098.91|3189.93|33.2|71.69
+All-India|4121.78|6996.26|1938.5|2776.46|42.2|124.21
+Jammu and Kashmir|4773.8|6326.79|2446.51|2689.64|37.14|87.04
+Rajasthan|4510.36|6574.16|2081.6|2522.96|19.83|65.71
+Assam|3793.27|6794.31|2018.85|3220.17|38.05|113.61
+Manipur|4530.81|5945.15|2201.36|2594.39|54.66|92.58
+West Bengal|3619.96|5775.08|1865.83|2550.33|44.76|93.69
+Odisha|3357.13|5824.6|1629.67|2370.6|38.91|115.83
+Madhya Pradesh|3440.63|5537.98|1531.81|2107.02|23.14|109.35
+Uttar Pradesh|3481.36|5395.19|1644.8|2232.06|22.31|106.83
+Bihar|3669.83|5080.37|1927.91|2478.87|32.54|77.18
+Jharkhand|2946|5393.48|1436.74|2203.67|14.22|90.84
+Chhattisgarh|2738.81|4927.33|1277.2|1997.1|20.09|79.04
+`
+const $=id=>document.getElementById(id),places=$('place'),order=$('sort'),names=['Total MPCE','Food','Entertainment'],india='All-India'
+const data=Object.fromEntries(raw.trim().split('\n').map(line=>{const [n,...v]=line.split('|');return [n,v.map(Number)]}))
+const states=Object.keys(data).filter(n=>n!==india).sort(),money=x=>'₹'+x.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})
+places.innerHTML=[india,...states].map(n=>'<option>'+n+'</option>').join('')
+let m=0
+function render(){
+ const n=places.value,v=data[n],k=m*2,r=v[k],u=v[k+1]
+ $('summary').innerHTML='<b>'+n+'</b> · Urban '+(m?names[m].toLowerCase()+' spending':'MPCE')+' is <b>'+Math.abs((u/r-1)*100).toFixed(1)+'% '+(u>=r?'higher':'lower')+'</b> than rural '+(m?'spending.':'MPCE.')
+ $('cards').innerHTML=names.map((label,i)=>{let a=v[2*i],b=v[2*i+1];return '<article><h3>'+label+'</h3><div class="flex"><div class="r">Rural<strong>'+money(a)+'</strong></div><div class="u">Urban<strong>'+money(b)+'</strong></div></div><em>Urban minus rural &nbsp; '+(b<a?'−':'+')+money(Math.abs(b-a))+'</em></article>'}).join('')
+ $('metrics').innerHTML=names.map((x,i)=>'<button aria-pressed="'+(i===m)+'">'+x+'</button>').join('')
+ Array.from($('metrics').children).forEach((el,i)=>el.onclick=()=>{m=i;render();$('metrics').children[i].focus()})
+ const score=n=>{let a=data[n];return [a[k+1],a[k],a[k+1]-a[k],0][order.selectedIndex]}
+ const max=Math.max(...states.flatMap(x=>data[x].slice(k,k+2)))
+ const sorted=states.slice().sort((a,b)=>score(b)-score(a))
+ $('list').innerHTML=sorted.map((x,i)=>{let a=data[x][k],b=data[x][k+1];return '<button class="'+(x===n?'chosen':'')+'" title="'+x+' · Rural '+money(a)+' · Urban '+money(b)+'"><span>'+(i+1)+'</span><span>'+x+'</span><div><i style="width:'+100*a/max+'%"></i><i style="width:'+100*b/max+'%"></i></div><b class="r" aria-label="Rural '+money(a)+'">'+money(a)+'</b><b class="u" aria-label="Urban '+money(b)+'">'+money(b)+'</b></button>'}).join('')
+ Array.from($('list').children).forEach((el,i)=>el.onclick=()=>{places.value=sorted[i];render();window.scrollTo(0,0);places.focus()})
+}
+places.onchange=order.onchange=render
+$('reset').onclick=()=>{m=0;places.value=india;order.selectedIndex=0;render()}
+render()
+</script></html>
